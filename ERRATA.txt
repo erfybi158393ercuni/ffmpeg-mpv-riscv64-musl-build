@@ -1,0 +1,39 @@
+Errata for ffmpeg+mpv_lgplv3+_linux-musl-static-riscv64-imafdc-test-build.tar.zst
+
+1. Wrong clause number in the FFmpeg build notes
+
+   File:    ffmpeg-mpv-riscv64-linux-musl/ffmpeg-part/src/ffmpeg-9.1/
+            README.RISCV64-only-c-build-example.md
+   Section: 5. License compliance (LGPL, static link)
+
+   Reads:   "... LGPL v3 section 4(d)(0) additionally requires
+             Installation Information."
+   Should:  "... LGPL v3 section 4(e) additionally requires
+             Installation Information."
+
+   Rationale: Installation Information is required by LGPLv3 section 4(e),
+   which applies when the work is conveyed in a User Product. Section
+   4(d)(0) governs Minimal Corresponding Source and the relinking
+   mechanism. The conclusion in that paragraph is unchanged; only the
+   clause reference was wrong. mpv-part/license/NOTICE already cites 4(e)
+   correctly, so the two documents disagreed on this point.
+
+   Will be fixed in the next rebuild of the archive. No other content is
+   affected.
+
+To patch your local copy without re-downloading:
+
+    cd ffmpeg-mpv-riscv64-linux-musl/ffmpeg-part/src/ffmpeg-9.1
+    python3 - <<'PY'
+    import io
+    p = 'README.RISCV64-only-c-build-example.md'
+    s = io.open(p, encoding='utf-8').read()
+    old = 'LGPL v3 section 4(d)(0) additionally requires Installation Information'
+    new = 'LGPL v3 section 4(e) additionally requires Installation Information'
+    assert old in s, 'anchor not found'
+    io.open(p, 'w', encoding='utf-8').write(s.replace(old, new))
+    print('patched')
+    PY
+
+After patching, the file's hash differs from the one inside the archive.
+That is expected.
