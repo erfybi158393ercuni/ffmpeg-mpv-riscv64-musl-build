@@ -73,7 +73,7 @@ rather than lowering it, corrections are welcome.
 - Verified under QEMU user-mode, not on physical RISC-V hardware.
 - A test build, not a distribution-grade release.
 
-- Patent note: see ffmpeg-mpv-riscv64-linux-musl.tar.zst/ffmpeg-part/src/ffmpeg-9.1/README.RISCV64-only-c-build-example.md (或你实际路径) for the
+- Patent note: see ffmpeg-mpv-riscv64-linux-musl.tar.zst/ffmpeg-part/src/ffmpeg-9.1/README.RISCV64-only-c-build-example.md for the
 patent disclaimer. Codec patents (H.264/H.265) may require
 separate permission for commercial use.
 
