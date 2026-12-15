@@ -72,3 +72,8 @@ rather than lowering it, corrections are welcome.
 - Generic rv64imafdc target, not tuned for any particular board.
 - Verified under QEMU user-mode, not on physical RISC-V hardware.
 - A test build, not a distribution-grade release.
+
+- Patent note: see ffmpeg-mpv-riscv64-linux-musl.tar.zst/ffmpeg-part/src/ffmpeg-9.1/README.RISCV64-only-c-build-example.md (或你实际路径) for the
+patent disclaimer. Codec patents (H.264/H.265) may require
+separate permission for commercial use.
+
