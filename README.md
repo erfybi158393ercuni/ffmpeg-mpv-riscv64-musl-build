@@ -139,5 +139,17 @@ Per FTL, binary redistribution must carry this notice:
 ## Similar projects
 
 - [start-the-fire/ffmpeg-musl-forge](https://github.com/start-the-fire/ffmpeg-musl-forge)
-  — static musl FFmpeg for amd64/arm64 containers; same philosophy,
-  different toolchain and architecture.
+  — static musl FFmpeg for amd64/arm64 containers. Same static-musl
+  philosophy, but it links GPL components (x264/x265) via
+  `--enable-gpl`; this build is deliberately GPL-free. Different
+  toolchain (Docker + musl-gcc vs. Zig cc) and architecture
+  (amd64/arm64 vs. riscv64).
+
+## License of this repository vs. the binaries
+
+Scripts and documentation in this repository are licensed separately
+from the artifacts they produce. That repository license does **not**
+relicense the built binaries or any statically linked dependency —
+those remain under their respective upstream terms. See the License
+column above, the LGPL and FreeType sections, and each source
+archive's own LICENSE / COPYING file for the authoritative text.
