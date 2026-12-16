@@ -55,7 +55,7 @@ Cost: features depending on GPL-only FFmpeg components are absent.
 
 FreeType FTL requires this notice in binary redistribution:
 
-> Portions of this software are copyright © 2026 The FreeType Project (www.freetype.org). All rights reserved.
+Portions of this software are copyright © 1996-2023 The FreeType Project (www.freetype.org ). All rights reserved.
 
 This repository's own license covers only its scripts and docs. It does **not** relicense the binaries or any linked dependency.
 
