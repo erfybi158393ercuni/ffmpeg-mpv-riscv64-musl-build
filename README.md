@@ -8,7 +8,9 @@ built with Zig's musl cross toolchain. No ELF interpreter, no
 - **CPU features:** `generic_rv64+i+m+a+f+d+c` (rv64gc — no vector extension compiled in)
 - **Toolchain:** Zig cc (cross-compiled on an x86_64 host)
 - **Linking:** fully static, libc included
-- **Hardware acceleration:** intentionally excluded (VAAPI / Vulkan / NVENC / QSV / etc.)
+- **Hardware acceleration:** none compiled in. No VAAPI, Vulkan, NVENC,
+  QSV, VDPAU or VideoToolbox. No `*_vaapi` encoders, no `-hwaccel`
+  support, no libva dependency. Decode and encode are 100% CPU.
 
 This build trades peak performance for portability: it starts on any
 riscv64 Linux kernel that can exec an ELF binary, regardless of the
@@ -50,7 +52,7 @@ function:
 | libunibreak | 8.0.1 | Zlib | basic | Line breaking |
 | harfbuzz | 15.2.0 | MIT | basic | Text shaping |
 | libdisplay-info | 0.4.0 | MIT | basic | EDID / display info |
-| libdrm | 2.4.134 | MIT | basic | DRM/KMS |
+| libdrm | 2.4.134 | MIT | basic | DRM/KMS device enumeration |
 | vmaf | 3.2.1 | BSD-2-Clause | basic | Perceptual quality metric |
 | lua | 5.2.4 | MIT | basic | Scripting (mpv) |
 | alsa-lib | 1.2.16.1 | LGPL-2.1+ | lgpl-obligation | ALSA audio output |
@@ -78,10 +80,10 @@ function:
 This build contains **no RISC-V Vector (RVV) code**. Every codec runs
 its scalar C path. Concretely:
 
-- dav1d, libvpx and SVT-AV1 ship hand-written RVV assembly that is
-  guarded by compile-time flags. With `-mcpu` lacking `+v`, none of it
-  is emitted — the resulting binaries are roughly 2–5× slower on
-  AV1/VP9 workloads than an `rv64gcv` build would be.
+- dav1d, libvpx and SVT-AV1 ship hand-written RVV assembly guarded by
+  compile-time flags. With `-mcpu` lacking `+v`, none of it is emitted —
+  the resulting binaries are roughly 2–5× slower on AV1/VP9 workloads
+  than an `rv64gcv` build would be.
 - H.264 decoding through FFmpeg's internal decoder likewise falls back
   to scalar code.
 
@@ -124,7 +126,11 @@ Per FTL, binary redistribution must carry this notice:
 - **No RVV.** This build is `rv64gc` (`i+m+a+f+d+c`) only. Vectorized
   paths in dav1d / libvpx / SVT-AV1 are not compiled in. An `rv64gcv`
   build is planned but not shipped here.
-- No hardware video decode or encode.
+- **No hardware acceleration.** FFmpeg is configured with hwaccels
+  disabled. There is no `h264_vaapi` / `hevc_vaapi` encoder, no
+  `-hwaccel vaapi` decode path, and no libva linkage. `libdrm` is
+  present solely for DRM/KMS device enumeration and display info; it
+  does not provide any hardware codec path.
 - AV1 decoding is software-only (dav1d); real-time high-bitrate AV1
   may be out of reach on low-end riscv64 hardware.
 - libvmaf loads its model JSON at runtime via `fopen` (no `dlopen`);
