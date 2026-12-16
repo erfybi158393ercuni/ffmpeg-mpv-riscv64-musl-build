@@ -5,7 +5,7 @@ built with Zig's musl cross toolchain. No ELF interpreter, no
 `NEEDED` entries, no dynamic linker involved.
 
 - **Target:** `riscv64-linux-musl`
-- **CPU features:** `generic_rv64+i+m+a+f+d+c+v` (rv64gcv baseline; no RVV optimizations yet)
+- **CPU features:** `generic_rv64+i+m+a+f+d+c` (rv64gc — no vector extension compiled in)
 - **Toolchain:** Zig cc (cross-compiled on an x86_64 host)
 - **Linking:** fully static, libc included
 - **Hardware acceleration:** intentionally excluded (VAAPI / Vulkan / NVENC / QSV / etc.)
@@ -73,6 +73,21 @@ function:
 > signature is available (`.sig` / `.asc`), archives here are verified
 > against it.
 
+## Performance notes
+
+This build contains **no RISC-V Vector (RVV) code**. Every codec runs
+its scalar C path. Concretely:
+
+- dav1d, libvpx and SVT-AV1 ship hand-written RVV assembly that is
+  guarded by compile-time flags. With `-mcpu` lacking `+v`, none of it
+  is emitted — the resulting binaries are roughly 2–5× slower on
+  AV1/VP9 workloads than an `rv64gcv` build would be.
+- H.264 decoding through FFmpeg's internal decoder likewise falls back
+  to scalar code.
+
+If you need throughput rather than guaranteed startup, wait for the
+`rv64gcv` variant.
+
 ## LGPL obligations
 
 Components under `lgpl-obligation` are statically linked into the
@@ -106,8 +121,9 @@ Per FTL, binary redistribution must carry this notice:
 
 ## Known limitations
 
-- No RVV vector optimizations yet; this build is `rv64gcv` baseline
-  only. An optimized build is planned.
+- **No RVV.** This build is `rv64gc` (`i+m+a+f+d+c`) only. Vectorized
+  paths in dav1d / libvpx / SVT-AV1 are not compiled in. An `rv64gcv`
+  build is planned but not shipped here.
 - No hardware video decode or encode.
 - AV1 decoding is software-only (dav1d); real-time high-bitrate AV1
   may be out of reach on low-end riscv64 hardware.
