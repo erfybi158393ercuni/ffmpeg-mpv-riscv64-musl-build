@@ -1,0 +1,10 @@
+# Cross toolchain (target: riscv64-linux-musl)
+C/C++ compiler: zig-0.15.2 (bundled clang/llvm 20.1.2)
+URL: https://ziglang.org/download/0.15.2/zig-x86_64-linux-0.15.2.tar.xz
+Invoked as: zig cc / zig c++ -target riscv64-linux-musl
+
+# Host environment
+Build OS: Ubuntu 26.04 LTS (Resolute Raccoon)
+Host toolchain: clang/llvm 21.1.8 (system default, lld 21.1.8), gcc 15.2.0
+Note: riscv64 targets are compiled by Zig's bundled LLVM 20.1.2,
+      not the host clang-21.
