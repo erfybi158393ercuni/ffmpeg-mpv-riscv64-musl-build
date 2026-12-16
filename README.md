@@ -51,7 +51,7 @@ Cost: features depending on GPL-only FFmpeg components are absent.
 
 **Relinking (§4(d)(0)).** Both binaries are fully static, so §4(d)(1) (shared library mechanism) is unavailable and §4(d)(2) (Installation Information) does not apply to generic binaries. Each release therefore ships the complete build tree: unmodified sources, the object files and static archives from the build, and the generated link configuration (`config.mak` for FFmpeg, `build.ninja` for mpv). Swap the archive member, re-run the recorded link step. The same material discharges LGPL-2.1 §6, so a 2.1-only component stays compliant.
 
-**Notices.** `COPYING.GPL-3.0` and `COPYING.LGPL-3.0` ship with the sources (§4(b)); `NOTICE` carries the §4(a) prominent-notice text and lists the components. Neither binary displays copyright notices at runtime, so §4(c) is not triggered.
+**Notices.** `COPYING.GPL-3.0` and `COPYING.LGPL-3.0` ship with the sources (§4(b)); `NOTICE` carries the §4(a) prominent-notice text and lists the components. Version output ( ffmpeg -version ,  mpv --version ) carries the required LGPL notices.
 
 FreeType FTL requires this notice in binary redistribution:
 
