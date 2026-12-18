@@ -1,4 +1,4 @@
-# ffmpeg + mpv · RISC-V 64 · musl static build
+# ffmpeg9.1 + mpv0.42 · RISC-V 64 · musl static build
 
 Fully static, CPU-only FFmpeg 9.1 and mpv 0.42.0 for riscv64 Linux, cross-built with Zig's musl toolchain. No ELF interpreter, no `NEEDED` entries, no dynamic linker.
 
