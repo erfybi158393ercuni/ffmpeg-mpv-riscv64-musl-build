@@ -33,8 +33,6 @@ Be aware of what has and has not been exercised:
   and no `NEEDED`), `mpv --list-protocols` runs to completion under
   `qemu-riscv64`, and the RVV instruction counts above come from
   disassembling the shipped binary.
-- **Verified:** `libmpv.a` links successfully when driven by a program that
-  calls `mpv_create()`; see "Using libmpv statically".
 - **Not verified:** playback on physical RVV hardware. Everything above ran
   under emulation or on the build host. Real-world throughput, audio output
   through ALSA, and DRM/KMS paths have not been tested on a board.
@@ -44,6 +42,12 @@ Be aware of what has and has not been exercised:
 If you hit a failure on real hardware, please include `mpv --version`,
 `uname -a`, and the contents of `/proc/cpuinfo` in the report.
 
+## libmpv
+
+`libmpv.a` and headers are included. The bundled `mpv.pc` is not usable for
+static linking — its `prefix` is an absolute build-machine path and its
+`Libs` omits the C++ runtime. Link manually and resolve dependencies
+yourself; no integration support is provided.
 ## Bundled libraries
 
 | Library | Version | License | Purpose |
