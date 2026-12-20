@@ -3,7 +3,7 @@
 Fully static, CPU-only FFmpeg 9.1 and mpv 0.42.0 for riscv64 Linux, cross-built with Zig's musl toolchain. No ELF interpreter, no `NEEDED` entries, no dynamic linker.
 
 - **Target:** `riscv64-linux-musl`
-- **CPU:** `generic_rv64+i+m+a+f+d+c` (rv64gc — no vector extension)
+- **CPU:** `generic_rv64+i+m+a+f+d+v` (rv64gcv —have vector extension)
 - **Linking:** fully static, libc included
 - **Licensing:** GPL-free — FFmpeg without `--enable-gpl`, mpv with `-Dgpl=false`
 - **Hardware acceleration:** none. No VAAPI, Vulkan, NVENC, QSV, VDPAU, VideoToolbox, no libva. Decode and encode are 100% CPU.
@@ -73,7 +73,7 @@ Static linking embeds code, not data. None of the following is bundled:
 
 ## Known limitations
 
-- **No RVV.** Scalar C paths only. dav1d, libvpx and SVT-AV1 ship RVV assembly that is not emitted without `+v`; AV1/VP9 workloads run roughly 2–5× slower than an `rv64gcv` build. H.264 falls back to scalar too. An `rv64gcv` variant is planned.
+- **Have RVV.** An `rv64gcv` variant is supported.
 - **No hardware acceleration.** No `*_vaapi` encoders, no `-hwaccel` path. `libdrm` serves DRM/KMS enumeration only.
 - **Reduced feature set** from `-Dgpl=false`.
 - AV1 decode is software-only; high-bitrate real-time AV1 may be out of reach on low-end riscv64 hardware.
