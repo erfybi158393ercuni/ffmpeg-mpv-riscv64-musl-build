@@ -1,9 +1,9 @@
-# ffmpeg9.1 + mpv0.42 · RISC-V 64 · musl static build
+# ffmpeg9.1 + mpv0.42.0 · RISC-V 64 · musl static build
 
 Fully static, CPU-only FFmpeg 9.1 and mpv 0.42.0 for riscv64 Linux, cross-built with Zig's musl toolchain. No ELF interpreter, no `NEEDED` entries, no dynamic linker.
 
 - **Target:** `riscv64-linux-musl`
-- **CPU:** `generic_rv64+i+m+a+f+d+v` (rv64gcv —have vector extension)
+- **CPU:** `generic_rv64+i+m+a+f+d+c+v` (rv64gcv —have vector extension)
 - **Linking:** fully static, libc included
 - **Licensing:** GPL-free — FFmpeg without `--enable-gpl`, mpv with `-Dgpl=false`
 - **Hardware acceleration:** none. No VAAPI, Vulkan, NVENC, QSV, VDPAU, VideoToolbox, no libva. Decode and encode are 100% CPU.
@@ -92,3 +92,80 @@ H.264, H.265, AAC, AV1 and VP9 may be patent-encumbered. An open-source copyrigh
 ## Similar projects
 
 [start-the-fire/ffmpeg-musl-forge](https://github.com/start-the-fire/ffmpeg-musl-forge) — static musl FFmpeg/ffprobe plus EBU BMX for amd64/arm64, built natively in Alpine via Buildx. Same static-musl, CPU-only stance and the same split between a permissive repo license and differently licensed binaries. Key differences: it links x264/x265 with `--enable-gpl --enable-version3` and ships GPL-3.0-or-later; it links Fontconfig; it adds MXF/IMF and H.266/VVC; it builds natively rather than cross-compiling with Zig.
+
+# Linking against libmpv (riscv64-linux-musl, static)
+
+This release ships a fully static `libmpv.a` built for
+`riscv64-linux-musl` with Zig 0.15.2 (LLVM 21.1.8). The bundled
+`mpv.pc` is **not** usable as-is for static linking, so link manually
+as shown below.
+
+## Why not pkg-config
+
+`mpv.pc` has two problems for consumers of this static archive:
+
+- `prefix` is an absolute path from the build machine.
+- `Libs` does not list the C++ runtime, so a static link fails with
+  `undefined reference to __cxa_*` unless you add it yourself.
+
+Its `Requires:` line also pulls in a dozen packages (libass,
+libavcodec, …) whose `.pc` files are not present in a musl-static
+environment, so `pkg-config --static --libs mpv` will not resolve.
+Manual linking is the reliable path.
+
+## Minimal working link
+
+    zig cc -target riscv64-linux-musl -static \
+      -I<prefix>/include your_app.c -o your_app \
+      -L<prefix>/lib -lmpv -lc++ -lc++abi
+
+`-lc++ -lc++abi` are **required**. Without them you will see:
+
+    undefined reference to `__cxa_allocate_exception'
+    undefined reference to `__cxa_throw'
+    ...
+
+### Verified
+
+The command above was tested and produces:
+
+    ELF 64-bit LSB executable, UCB RISC-V, RVC, double-float ABI,
+    version 1 (SYSV), statically linked
+
+## Link order
+
+If you link additional static libraries, put `-lmpv` before the
+FFmpeg / support libraries it depends on, and keep the C++ runtime
+last. A typical full sequence:
+
+    -lmpv -lavcodec -lavformat -lavutil -lswscale -lswresample \
+    -lass -lfreetype -lfontconfig -lharfbuzz -lz -lbz2 -llzma \
+    -ldrm -lpthread -lm -lrt -lc++ -lc++abi
+
+Adjust to the features your build of mpv actually enables.
+
+## C++ consumers
+
+If your application is C++, link with `zig c++` (or set the C++
+runtime yourself); the same `-lc++ -lc++abi` requirement applies.
+
+    zig c++ -target riscv64-linux-musl -static \
+      -I<prefix>/include your_app.cpp -o your_app \
+      -L<prefix>/lib -lmpv -lc++ -lc++abi
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `undefined reference to __cxa_*` | C++ runtime not linked | add `-lc++ -lc++abi` |
+| `cannot find -lmpv` | wrong `-L` path | point `-L` at the dir containing `libmpv.a` |
+| `undefined reference to mpv_create` | using `-Lmpv` / `-lMPV` | use lowercase `-lmpv` |
+| many `undefined reference to av_*` | FFmpeg static libs missing | add the FFmpeg libraries (see Link order) |
+
+## Runtime target
+
+The archive is built with RVV enabled (`Tag_RISCV_arch` includes
+`v1p0`, `zvl128b`). The `mpv` binary in this release contains
+~270k RVV vector instructions (100k+ `vsetvl`), so the vector unit
+is used on hardware that provides it. The binary is static musl and
+does not `dlopen` anything.
