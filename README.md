@@ -44,10 +44,12 @@ If you hit a failure on real hardware, please include `mpv --version`,
 
 ## libmpv
 
-`libmpv.a` and headers are included. The bundled `mpv.pc` is not usable for
-static linking — its `prefix` is an absolute build-machine path and its
-`Libs` omits the C++ runtime. Link manually and resolve dependencies
-yourself; no integration support is provided.
+`libmpv.a` and headers ship with the release. The bundled `mpv.pc` is not
+usable for static linking — its `prefix` is an absolute build-machine path
+and its `Libs` omits the C++ runtime. Link manually and resolve
+dependencies yourself; no integration support is provided. This binary
+inherits the RVV requirement described under "Hardware requirement".
+
 ## Bundled libraries
 
 | Library | Version | License | Purpose |
@@ -86,7 +88,7 @@ verified against them.
     mpv-install/bin/mpv          the player
     mpv-install/lib/libmpv.a     client library
     mpv-install/include/mpv/     headers
-    mpv-install/lib/pkgconfig/   mpv.pc (see caveat below)
+    mpv-install/lib/pkgconfig/   mpv.pc (not usable; see "libmpv")
     license/NOTICE               LGPL §4(a) notice, component list
     license/*-license/           per-component licence texts
     config.txt                   mpv configure summary
@@ -151,53 +153,6 @@ each one will produce a confusing failure if you forget it:
   `--sub-fonts-dir` or `--sub-font` / `--osd-font` pointing at a real file.
 - **libvmaf models** — loaded via `fopen`, not `dlopen`. Pass the model path
   explicitly with `model_path=`.
-
-## Using libmpv statically
-
-The release ships `libmpv.a` for `riscv64-linux-musl`. The bundled `mpv.pc`
-is not usable for static linking: its `prefix` is an absolute build-machine
-path, its `Libs` omits the C++ runtime, and its `Requires:` names a dozen
-packages whose `.pc` files do not exist in a musl-static environment. Link
-manually.
-
-Tested line for this build — copy verbatim, replace `<prefix>` with the
-unpacked install tree:
-
-    zig cc -target riscv64-linux-musl -static \
-      -I<prefix>/include your_app.c -o your_app \
-      -L<prefix>/lib \
-      <PASTE THE -l LIST YOU VERIFIED HERE>
-
-`-lc++ -lc++abi` must remain at the end. Without them the link stops at
-`undefined reference to __cxa_*` — mpv's internals are C++ and the archive
-carries no runtime.
-
-Verified with a program that calls `mpv_create()` and
-`mpv_client_api_version()`; the result is
-`ELF 64-bit LSB executable, UCB RISC-V, ..., statically linked`.
-
-If that line does not fit your build, recover the real set from the
-recorded link step:
-
-    grep -oE '(-l[a-zA-Z0-9_.+-]+|/[^ ]+\.a)' build.ninja | sort -u
-
-or start with `-lmpv -lc++ -lc++abi` and add whatever the
-`undefined reference` messages name. `-lmpv` first, its dependencies after,
-the C++ runtime last. Repeat a group if the linker reports a circular
-dependency.
-
-Common failures:
-
-| Symptom | Fix |
-| --- | --- |
-| `undefined reference to __cxa_*` | append `-lc++ -lc++abi` |
-| `cannot find -lmpv` | point `-L` at the dir holding `libmpv.a` |
-| `undefined reference to pl_*` | add `-lplacebo` |
-| `undefined reference to av_*` | add the FFmpeg libraries |
-| duplicate symbol errors | repeat the library group |
-
-Your linked binary inherits the RVV requirement described under
-"Hardware requirement".
 
 ## Known limitations
 
