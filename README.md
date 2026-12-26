@@ -139,7 +139,7 @@ FreeType FTL requires this notice in binary redistribution:
 This repository's own license covers only its scripts and docs. It does
 **not** relicense the binaries or any linked dependency.
 
-**How this was made**
+## How this was made
 
 A hobby project by one maintainer, built and documented with substantial help from an AI assistant (Tencent Yuanbao, DeepSeek model). The AI contributed to:
 
