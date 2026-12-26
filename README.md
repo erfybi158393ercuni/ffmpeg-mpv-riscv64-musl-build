@@ -139,6 +139,19 @@ FreeType FTL requires this notice in binary redistribution:
 This repository's own license covers only its scripts and docs. It does
 **not** relicense the binaries or any linked dependency.
 
+**How this was made**
+
+A hobby project by one maintainer, built and documented with substantial help from an AI assistant (Tencent Yuanbao, DeepSeek model). The AI contributed to:
+
+    reading upstream licence headers and sorting each library into its obligation group
+    drafting and revising the NOTICE text
+    reviewing shell commands before they ran
+    catching concrete errors: broken symlinks, 700/600 permissions that would have made shipped source unreadable, and a self-referential checksum entry
+
+Every technical claim was checked against the actual build output or upstream sources before being accepted. The AI compiled nothing, chose no licences, and holds no copyright in this work. Compliance responsibility rests with the maintainer alone.
+
+Because an AI-assisted process raises the chance of a subtle mistake rather than lowering it, corrections are welcome.
+
 ## Runtime data
 
 Static linking embeds code, not data. None of the following is bundled, and
